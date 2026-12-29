@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Daily 120 budget</title>
+<meta name="claude:search" content="A daily budget that splits $120 into bills, spending and saving. A person logs entries, sees what is left in each part today and this month, and how long a savings goal will take. Includes an 8-hour earning sprint timer, a flip profit calculator, a gig hourly pay calculator and a 10x odds simulator. White, black and vermilion with three large color blocks.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#fbf3ef);--mut:light-dark(#5a5452,#b9aca6);--line:light-dark(#111,#6d5f59);--soft:light-dark(#ffd9cd,#4a2217);--hot:#ff4a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section>*,header>*{max-width:1240px;margin-inline:auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:28px}h2{font-size:clamp(32px,5vw,44px);margin-bottom:10px}
+.big{font-size:clamp(64px,13vw,128px);line-height:.9;margin:14px 0 6px}
+.mid{font:800 40px/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif;display:block}
+p{margin:0 0 14px;max-width:66ch}small,.mut{color:var(--mut);font-size:14px}
+#split{display:flex;gap:4px;max-width:none;margin-inline:calc(-1*max(5vw,16px))}#split div{flex:1 1 0;padding:20px max(16px,2.4vw);min-height:250px;display:flex;flex-direction:column;justify-content:space-between}#split b{font-size:18px}#split .big{font-size:clamp(56px,10vw,112px);margin:8px 0}#split small{color:inherit;font-size:15px}.b1{background:#111;color:#fff}.b2{background:var(--hot);color:#111}.b3{background:#ffd9cd;color:#111}header{padding-bottom:0}
+:root[data-theme=dark] .b1{background:#33241e}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .b1{background:#33241e}}
+#bars{display:flex;align-items:flex-end;height:clamp(150px,26vw,270px);max-width:none;margin:12px max(-5vw,-100vw) 0 0}
+#bars i{flex:1;background:var(--soft)}#bars i.on{background:var(--hot)}
+.cap{display:flex;justify-content:space-between;gap:16px;border-top:3px solid var(--line);padding-top:8px;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(24px,5vw,72px)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px;align-items:end}
+.f .w{grid-column:1/-1}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+input,select,button{font:16px "Instrument Sans",system-ui,sans-serif;min-height:46px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%;border-radius:0}
+button{background:var(--hot);color:#111;border-color:var(--hot);font-weight:600;cursor:pointer;width:auto}
+button.q{background:none;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#log{list-style:none;padding:0;margin:0;border-top:3px solid var(--line)}
+#log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+#log button{padding:6px 10px;font-size:14px;min-height:44px}
+.hot{background:var(--hot);color:#111}.hot small,.hot .mut{color:#111}.hot button{background:#111;color:#fff;border-color:#111}.hot :focus-visible{outline-color:#111}
+#grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin-bottom:12px}#grid i{aspect-ratio:1;background:var(--soft)}#grid i.on{background:var(--hot)}
+.meter{height:28px;background:var(--soft);margin:8px 0}.meter i{display:block;height:100%;background:var(--hot)}
+.cmp div{margin-bottom:12px}.cmp .meter{margin:4px 0}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:480px;margin:auto;background:#111;color:#fff;border:1px solid #fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}#msg[hidden],[hidden]{display:none!important}
+a{color:inherit}
+@media(max-width:680px){#split{flex-direction:column}#split div{flex:none!important;min-height:0;padding:14px 16px}.cols{grid-template-columns:minmax(0,1fr)}#grid{grid-template-columns:repeat(10,minmax(0,1fr))}#log li{grid-template-columns:minmax(0,1fr) auto}}
+</style></head><body>
+<header><h1>Daily 120 budget</h1><p id="lead" class="mut" style="margin:4px auto 16px;max-width:1240px">Loading your entries…</p>
+<div id="split"></div></header>
+
+<section><div class="cols"><div>
+<h2>Add an entry</h2><p class="mut">Log bills, spending and saving as they happen.</p>
+<form id="entry" class="f">
+<label>Type<select id="kind"><option value="spend">Spending</option><option value="bill">Bill</option><option value="save">Saving</option><option value="flip">Extra profit (sale or gig)</option></select></label>
+<label>Amount ($)<input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+<label class="w">Date<input id="date" type="date"></label>
+<label class="w">Note<input id="note" maxlength="80" placeholder="Optional"></label>
+<div class="row w"><button id="add" disabled>Add entry</button><button type="button" class="q" id="cancel" hidden>Cancel edit</button></div></form>
+<small id="where"></small></div>
+<div><h2>Your daily split</h2><form id="plan" class="f">
+<label class="w">Money per day ($)<input id="daily" type="number" min="0" step="0.01" value="120" required></label>
+<label>Bills ($)<input id="bills" type="number" min="0" step="0.01" value="60" required></label>
+<label>Spending ($)<input id="spend" type="number" min="0" step="0.01" value="36" required></label>
+<label>Saving ($)<input id="saving" type="number" min="0" step="0.01" value="24" required></label>
+<label>Savings goal ($)<input id="goal" type="number" min="1" step="0.01" value="1200" required></label>
+<div class="row w"><button id="savePlan" disabled>Save split</button><button type="button" class="q" id="p1">Use 50/30/20</button></div></form>
+<p id="planNote" role="status"></p></div></div></section>
+
+<section style="padding-top:0"><h2 id="mT"></h2><div class="cols" style="gap:24px clamp(24px,5vw,72px)" id="month"></div></section>
+<section style="padding-top:0"><h2>Savings goal</h2><span class="big" id="kept" style="display:block"></span><p id="goalNote"></p><div id="bars" role="img" aria-label="Money kept by day, then the planned days to the goal"></div>
+<div class="cap"><span id="capL"></span><span id="capR"></span></div></section>
+<section style="padding-top:0"><h2>Your log</h2><ul id="log"></ul><p id="more" class="mut" style="margin-top:10px"></p></section>
+
+<section class="hot"><div class="cols"><div><h2>8-hour sprint</h2>
+<p>See how much you can earn from sales and gigs in one 8-hour day. Turning $120 into $1,200 takes $1,080 of profit, or $135 every hour. Most days won't get there, but every dollar you log counts toward your goal.</p>
+<button id="sprint" disabled>Start 8 hours</button></div>
+<div><span class="big" id="clock" style="display:block">8:00:00</span><p id="pace"></p></div></div></section>
+
+<section><div class="cols"><div><h2>Is this flip worth it?</h2>
+<p>Look up what the item actually sold for, not the asking price.</p>
+<div class="f"><label>You pay ($)<input id="buy" type="number" min="0" step="0.01" value="20"></label><label>It sells for ($)<input id="sell" type="number" min="0" step="0.01" value="55"></label><label>Selling fee (%)<input id="fee" type="number" min="0" max="100" step="0.1" value="13"></label><label>Shipping ($)<input id="ship" type="number" min="0" step="0.01" value="8"></label></div>
+<small>Example numbers. Enter your own.</small></div>
+<div><span class="mid" id="profit"></span><p id="flipNote"></p>
+<h2 style="font-size:28px;margin-top:24px">Cheap ways to start</h2>
+<p>Sell things you already own first, since there is nothing to buy. Then put $50 to $100 into items to resell, or into supplies for cleaning, yard work or moving help.</p></div></div></section>
+
+<section style="padding-top:0"><div class="cols"><div><h2>What a 10x bet really looks like</h2>
+<p>100 people each bet $120 until they have $1,200 or nothing. In a perfectly fair game, about 10 make it. Trading fees and price gaps push that lower.</p>
+<div id="grid" aria-hidden="true"></div><p id="odds"></p><button class="q" id="again">Run it again</button></div>
+<div class="cmp"><h2>What $120 became in a year</h2><div id="cmp"></div>
+<p class="mut">Savings uses a 4.4% yearly rate. Bitcoin is its change from the start of 2026 to December 28. Neither predicts next year.</p>
+<p>In one study of US day traders, at least 64% lost money. If you want crypto or single stocks, keep it to money you can lose completely.</p>
+<small>Sources: <a href="https://clearmoney-guide.blogspot.com/2026/12/high-yield-savings-vs-cds-vs-treasury.html">savings rates</a>, <a href="https://www.coinglass.com/currencies/BTC/historical-data/2026">bitcoin prices</a>, <a href="https://rpc.cfainstitute.org/research/financial-analysts-journal/2003/the-profitability-of-day-traders">day trading study</a></small></div></div></section>
+
+<section style="padding-top:0"><div class="cols"><div><h2>What is a gig worth?</h2>
+<p>Pick an idea, then change the numbers to match prices near you. Count travel and setup in the hours.</p>
+<div class="f"><label class="w">Idea<select id="idea"></select></label><label>Paid per job ($)<input id="pay" type="number" min="0" step="0.01" value="80"></label><label>Costs per job ($)<input id="cost" type="number" min="0" step="0.01" value="10"></label><label>Hours per job<input id="hrs" type="number" min="0.1" step="0.1" value="2.5"></label><label>One-time gear ($)<input id="gear" type="number" min="0" step="0.01" value="60"></label></div>
+<small>Starting numbers are examples, not market prices.</small></div>
+<div><span class="mid" id="rate"></span><div class="meter"><i id="rBar"></i></div><p class="mut">Full bar: $135 an hour, the pace for 10x in 8 hours.</p><p id="gigNote"></p></div></div>
+<p class="mut" style="margin-top:28px;max-width:none">General information, not financial advice. This app doesn't move money or place trades.</p></section>
+<div id="msg" role="status" hidden><span id="msgT"></span><button id="undo">Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),n=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0},
+m=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:Math.abs(v%1)>.004?2:0,maximumFractionDigits:2}),
+day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
+pl=(x,w)=>x+' '+w+(x===1?'':'s');
+const names={bill:'Bill',spend:'Spending',save:'Saving',flip:'Extra profit'},calc=['buy','sell','fee','ship','idea','pay','cost','hrs','gear'],form=['kind','amt','date','note'],planF=['daily','bills','spend','saving','goal'],H=8*36e5;
+let rows=new Map(),set={daily:120,bills:60,spend:36,saving:24,goal:1200,start:0},edit=null,put,del,dirty=false,gone=null,tm,ready=false,dateTouched=false;
+const ideas=[['Car cleaning',80,10,2.5,60],['Yard work',70,5,2,80],['House cleaning',110,8,3.5,50],['Moving help',100,0,3,0],['Furniture assembly',65,0,1.5,30],['My own idea',50,0,1,0]];
+$('idea').innerHTML=ideas.map(x=>`<option>${x[0]}</option>`).join('');
+$('idea').onchange=()=>{const x=ideas[$('idea').selectedIndex];['pay','cost','hrs','gear'].forEach((i,k)=>$(i).value=x[k+1]);tools();keep()};
+const hot=window.claude?.hot;
+$('date').value=day();
+const keep=()=>{try{localStorage.setItem('calc2',JSON.stringify(calc.map(i=>$(i).value)))}catch{}
+ hot?.snapshot(()=>({f:[...form,...calc,...planF].map(i=>[i,$(i).value]),edit,dirty,dateTouched}))};
+try{const c=JSON.parse(localStorage.getItem('calc2'));if(c)calc.forEach((i,k)=>{if(c[k]!=null)$(i).value=c[k]})}catch{}
+const say=(t,u)=>{$('msgT').textContent=t;$('undo').hidden=!u;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,8000)};
+const save=async(id,o)=>{try{await put(id,o);return true}catch(e){say("That didn't save. Check your connection and try again.");return false}};
+const list=()=>[...rows.entries()].map(([id,r])=>({id,...r}));
+const sum=(a,f)=>a.filter(f).reduce((s,r)=>s+r.a,0);
+
+function draw(){
+ const L=list(),T=day(),is=(...k)=>r=>k.includes(r.k),kept=sum(L,is('save','flip')),pd=set.saving,rest=Math.max(0,set.goal-kept);
+ const today=L.filter(r=>r.d===T),out=sum(today,is('bill','spend','save'));
+ const parts=[['Bills','bill',set.bills],['Spending','spend',set.spend],['Saving','save',set.saving]];
+ $('split').innerHTML=parts.map(([t,k,v],i)=>{const u=sum(today,is(k)),l=v-u,sv=k==='save';return `<div class="b${i+1}" style="flex-grow:${Math.max(.75,Math.min(1.5,v/(set.daily||1)*3))}"><b>${t}</b><span class="big">${m(Math.abs(l))}</span><small>${sv?(l>0?'still to save':l<0?'extra saved':'all saved'):(l<0?'over':'left')} today, from ${m(v)}</small></div>`}).join('');
+ const ms=T.slice(0,8)+'01',M=L.filter(r=>r.d>=ms&&r.d<=T),first=M.length?M.map(r=>r.d).sort()[0]:T,nd=Math.round((new Date(T+'T12:00')-new Date(first+'T12:00'))/864e5)+1;
+ $('mT').textContent=new Date().toLocaleDateString(undefined,{month:'long'})+' so far';
+ $('month').innerHTML=parts.map(([t,k,v])=>{const u=sum(M,is(k)),p=v*nd;return `<div><b>${t}: ${m(u)} of ${m(p)}</b><div class="meter"><i style="width:${p?Math.min(100,u/p*100):u?100:0}%"></i></div><small>${u===p?'Right on plan':u>p?m(u-p)+(k==='save'?' ahead of plan':' over plan'):m(p-u)+(k==='save'?' behind plan':k==='bill'?' set aside for upcoming bills':' unspent')}</small></div>`}).join('')+`<p class="mut">Counts your daily split for ${pl(nd,'day')}, starting from your first entry this month. Money you don’t use on bills builds up for bigger ones such as rent.</p>`;
+ const days=pd>0?Math.ceil(rest/pd-1e-9):Infinity;
+ $('kept').textContent=m(kept);
+ if(ready)$('lead').textContent=m(set.daily-out)+(out>set.daily?' (over)':'')+' of '+m(set.daily)+' not used yet today';
+ $('goalNote').textContent=rest===0?'You reached your '+m(set.goal)+' goal.':'kept toward '+m(set.goal)+(pd>0?'. Saving '+m(pd)+' a day gets you there in '+pl(days,'more day')+'.':'. Add a daily saving amount to see a date.');
+ const by={};L.filter(is('save','flip')).forEach(r=>by[r.d]=(by[r.d]||0)+r.a);
+ let c=0;const past=Object.keys(by).sort().map(d=>c+=by[d]).slice(-14),fut=[];
+ if(isFinite(days))for(let i=1;i<=Math.min(days,16);i++)fut.push(Math.min(set.goal,kept+rest*i/Math.min(days,16)));
+ const mx=Math.max(set.goal,kept);
+ $('bars').innerHTML=past.map(v=>`<i class="on" style="height:${v/mx*100}%"></i>`).join('')+fut.map(v=>`<i style="height:${v/mx*100}%"></i>`).join('');
+ $('capL').textContent=past.length?'Solid: money kept so far':'Nothing logged yet. This is your plan.';
+ $('capR').textContent=fut.length?'Pale: planned to '+m(set.goal):'';
+ if(!dirty)planF.forEach(i=>$(i).value=set[i]);planUI();
+ L.sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
+ const ul=$('log');ul.textContent='';
+ if(!L.length){const li=document.createElement('li');li.textContent='Your first entry will show up here. Try logging something you bought today.';ul.append(li)}
+ L.slice(0,60).forEach(r=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');
+  s.textContent=names[r.k]+(r.n?': '+r.n:'')+' ';sm.textContent=new Date(r.d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});s.append(sm);
+  b.textContent=(r.k==='spend'?'-':'')+m(r.a);li.append(s,b);
+  [['Edit',()=>startEdit(r)],['Delete',()=>remove(r)]].forEach(([t,f])=>{const x=document.createElement('button');x.className='q';x.textContent=t;x.setAttribute('aria-label',t+' '+names[r.k]+' '+m(r.a));x.onclick=f;li.append(x)});ul.append(li)});
+ $('more').textContent=L.length>60?'Showing the latest 60 of '+L.length+' entries.':'';
+ tools();tick();
+}
+function tick(){
+ const e=Date.now()-set.start,run=set.start&&e<H,s=Math.max(0,Math.ceil((run?H-e:set.start?0:H)/1000));
+ $('clock').textContent=Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ const made=set.start?sum(list(),r=>r.k==='flip'&&r.t>=set.start&&r.t<=set.start+H):0,need=Math.max(0,1080-made);
+ $('sprint').textContent=run?'Stop sprint':set.start?'Start a new 8 hours':'Start 8 hours';
+ $('pace').textContent=!set.start?'Start the clock, then log each sale or gig as profit.':need===0?m(made)+' profit. You hit the full 10x target.':run?m(made)+' profit so far. '+(s>=3600?'Reaching $1,200 now takes '+m(Math.round(need/(s/3600)))+' an hour.':m(need)+' still to go in under an hour.'):'Time’s up. You made '+m(made)+' profit.';
+}
+function tools(){
+ const p=n('sell')*(1-n('fee')/100)-n('ship')-n('buy'),rest=Math.max(0,set.goal-sum(list(),r=>r.k==='save'||r.k==='flip'));
+ $('profit').textContent=p>=0?m(+p.toFixed(2))+' profit':m(+(-p).toFixed(2))+' loss';
+ $('flipNote').textContent=p>0?(n('buy')>0?'A '+Math.round(p/n('buy')*100)+'% return on what you paid. ':'')+(rest?pl(Math.ceil(rest/p),'flip')+' like this would cover the '+m(rest)+' left to your goal.':'Your goal is already covered.'):'Skip it, or pay less. You would not make money after fees and shipping.';
+ const h=n('hrs'),net=n('pay')-n('cost'),hr=h>0?net/h:0;
+ $('rate').textContent=h>0?m(+hr.toFixed(2))+' an hour':'Enter the hours';$('rBar').style.width=Math.min(100,Math.max(0,hr/135*100))+'%';
+ $('gigNote').textContent=h<=0?'':net<=0?'This loses money on every job. Raise the price or cut costs.':(n('gear')>0?'The gear pays for itself after '+pl(Math.ceil(n('gear')/net),'job')+'. ':'')+'In 8 hours you could fit '+pl(Math.floor(8/h),'job')+', for '+m(+(Math.floor(8/h)*net-n('gear')).toFixed(2))+' on the first day after gear.'+(rest?' Covering gear and the '+m(rest)+' left to your goal takes '+pl(Math.ceil((rest+n('gear'))/net),'job')+'.':'');
+}
+function odds(){const w=Array.from({length:100},()=>Math.random()<.1),k=w.filter(Boolean).length;
+ $('grid').innerHTML=w.map(x=>`<i${x?' class="on"':''}></i>`).join('');$('odds').textContent='This run: '+k+' reached $1,200 and '+(100-k)+' lost their whole $120.'}
+function planUI(){const g=Math.round((n('daily')-n('bills')-n('spend')-n('saving'))*100)/100;$('savePlan').disabled=!ready||g!==0;
+ $('planNote').textContent=g===0?'Your split adds up to '+m(n('daily'))+'. That saves about '+m(Math.round(n('saving')*30))+' in 30 days.':g>0?m(g)+' still needs a place. Add it to bills, spending or saving.':'Your split is '+m(-g)+' more than your daily money.'}
+$('p1').onclick=()=>{const c=Math.round(n('daily')*100),b=Math.round(c*.5),q=Math.round(c*.3);$('bills').value=b/100;$('spend').value=q/100;$('saving').value=(c-b-q)/100;dirty=true;planUI();keep()};
+const editUI=()=>{$('add').textContent=edit?'Save changes':'Add entry';$('cancel').hidden=!edit};
+function startEdit(r){edit=r.id;$('kind').value=r.k;$('amt').value=r.a;$('date').value=r.d;$('note').value=r.n||'';dateTouched=true;editUI();keep();$('entry').scrollIntoView({block:'center'});$('amt').focus({preventScroll:true})}
+function reset(){edit=null;$('amt').value=$('note').value='';$('date').value=day();dateTouched=false;editUI();keep()}
+async function remove(r){const old=rows.get(r.id);try{await del(r.id)}catch{return say("That didn't delete. Try again.")}rows.delete(r.id);if(edit===r.id)reset();gone=[r.id,old];draw();say('Entry deleted.',true)}
+$('undo').onclick=async()=>{if(gone&&await save(...gone)){rows.set(...gone);gone=null;$('msg').hidden=true;draw()}};
+$('cancel').onclick=reset;$('again').onclick=odds;
+$('entry').onsubmit=async e=>{e.preventDefault();if(!ready||$('add').disabled)return;
+ const id=edit||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),old=rows.get(id),k=$('kind').value,o={k,a:Math.round(n('amt')*100)/100,d:dateTouched&&$('date').value||day(),n:$('note').value.trim(),t:old?.t||Date.now()};
+ $('add').disabled=true;if(await save(id,o)){rows.set(id,o);reset();draw();say(old?'Changes saved.':'Entry added.')}$('add').disabled=false};
+$('plan').onsubmit=async e=>{e.preventDefault();if($('savePlan').disabled)return;const o={...set,daily:n('daily'),bills:n('bills'),spend:n('spend'),saving:n('saving'),goal:n('goal')};if(await save('settings',o)){set=o;dirty=false;keep();draw();say('Split saved.')}};
+$('sprint').onclick=async()=>{const run=set.start&&Date.now()-set.start<H,o={...set,start:run?0:Date.now()};if(await save('settings',o)){set=o;draw()}};
+document.addEventListener('input',e=>{const i=e.target.id;if(planF.includes(i)){dirty=true;planUI()}if(i==='date')dateTouched=true;if(calc.includes(i))tools();keep()});
+function go(where){ready=true;['add','sprint'].forEach(i=>$(i).disabled=false);$('where').textContent=where;draw()}
+function load(all){rows=new Map();for(const [id,o] of all)if(id==='settings')set={...set,...o};else if(names[o.k]&&isFinite(o.a)&&/^\d{4}-\d\d-\d\d$/.test(o.d))rows.set(id,{...o})}
+function local(){let s={};try{s=JSON.parse(localStorage.getItem('rows'))||{}}catch{}
+ const w=()=>localStorage.setItem('rows',JSON.stringify(s));put=async(i,o)=>{s[i]=o;w()};del=async i=>{delete s[i];w()};
+ load(Object.entries(s));go('Saved in this browser only.')}
+async function boot(){
+ const slow=setTimeout(()=>{if(!ready)$('lead').textContent='Still connecting to your saved entries. If this continues, reload the page.'},10000);
+ try{
+  const [db,user]=window.claude?.use?await Promise.all([claude.use('db'),claude.use('user')]):[];
+  const id=db&&user?await user.id():null;
+  if(!id){clearTimeout(slow);return local()}
+  const col='data/users/'+id;put=(i,o)=>db.doc(col+'/'+i).set(o);del=i=>db.doc(col+'/'+i).delete();
+  db.collection(col).onSnapshot(s=>{if(!ready&&s.metadata?.fromCache)return;clearTimeout(slow);load(s.docs.map(d=>[d.id,d.data()]));ready?draw():go('Saved privately to your account.')},()=>{clearTimeout(slow);$('lead').textContent='Couldn’t load your saved entries. Reload the page to try again.'});
+ }catch(e){clearTimeout(slow);$('lead').textContent='Couldn’t load your saved entries. Reload the page to try again.'}
+}
+const cmp=[['Savings account',125.28],['Bitcoin in 2026',66.71],['Kept as cash',120]];
+$('cmp').innerHTML=cmp.sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div><b>${t}: $${Math.round(v)}</b><div class="meter"><i style="width:${v/126*100}%"></i></div></div>`).join('');
+const start=d=>{d?.f?.forEach(([i,v])=>{if($(i))$(i).value=v});edit=d?.edit||null;dirty=!!d?.dirty;dateTouched=!!d?.dateTouched;editUI();odds();draw();boot();setInterval(tick,1000)};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
